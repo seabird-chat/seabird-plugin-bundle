@@ -63,7 +63,7 @@ impl ClientConfig {
 #[derive(Debug)]
 pub struct Client {
     config: ClientConfig,
-    inner: Mutex<seabird::Client>,
+    inner: Mutex<seabird::SeabirdClient>,
     db_pool: sqlx::SqlitePool,
     broadcast: broadcast::Sender<Arc<Context>>,
 }
@@ -77,7 +77,7 @@ impl Client {
         self.inner
             .lock()
             .await
-            .perform_action(channel_id, text, None)
+            .perform_action(channel_id, seabird::MessageContent::Text(text.into()), None)
             .await?;
         Ok(())
     }
@@ -90,7 +90,7 @@ impl Client {
         self.inner
             .lock()
             .await
-            .perform_private_action(user_id, text, None)
+            .perform_private_action(user_id, seabird::MessageContent::Text(text.into()), None)
             .await?;
         Ok(())
     }
@@ -103,7 +103,7 @@ impl Client {
         self.inner
             .lock()
             .await
-            .send_message(channel_id, text, None)
+            .send_message(channel_id, seabird::MessageContent::Text(text.into()), None)
             .await?;
         Ok(())
     }
@@ -116,7 +116,7 @@ impl Client {
         self.inner
             .lock()
             .await
-            .send_private_message(user_id, text, None)
+            .send_private_message(user_id, seabird::MessageContent::Text(text.into()), None)
             .await?;
         Ok(())
     }
@@ -127,7 +127,7 @@ impl Client {
             .lock()
             .await
             .inner_mut_ref()
-            .list_backends(ListBackendsRequest {})
+            .list_backends(ListBackendsRequest::default())
             .await?
             .into_inner())
     }
@@ -187,7 +187,7 @@ impl Client {
 
         crate::migrations::run(&db_pool).await?;
 
-        let seabird_client = seabird::Client::new(config.inner.clone()).await?;
+        let seabird_client = seabird::SeabirdClient::new(config.inner.clone()).await?;
 
         let (sender, _) = broadcast::channel(100);
 
@@ -325,6 +325,9 @@ impl Context {
             SeabirdEvent::SendPrivateMessage(message) => Some(message.sender.as_str()),
             SeabirdEvent::PerformAction(message) => Some(message.sender.as_str()),
             SeabirdEvent::PerformPrivateAction(message) => Some(message.sender.as_str()),
+
+            // Core-sent events
+            SeabirdEvent::BackendUpdated(_) | SeabirdEvent::ChannelUpdated(_) => None,
         }
     }
 
@@ -349,6 +352,9 @@ impl Context {
             SeabirdEvent::SendPrivateMessage(_message) => None,
             SeabirdEvent::PerformAction(message) => Some(message.channel_id.as_ref()),
             SeabirdEvent::PerformPrivateAction(_message) => None,
+
+            // Core-sent events aren't chat, so there's nothing to reply to.
+            SeabirdEvent::BackendUpdated(_) | SeabirdEvent::ChannelUpdated(_) => None,
         }
     }
 
@@ -459,6 +465,9 @@ impl Context {
             | SeabirdEvent::SendPrivateMessage(_)
             | SeabirdEvent::PerformAction(_)
             | SeabirdEvent::PerformPrivateAction(_) => Err(format_err!("cannot reply to self")),
+            SeabirdEvent::BackendUpdated(_) | SeabirdEvent::ChannelUpdated(_) => {
+                Err(format_err!("cannot reply to core events"))
+            }
         }
     }
 
@@ -540,6 +549,9 @@ impl Context {
             | SeabirdEvent::SendPrivateMessage(_)
             | SeabirdEvent::PerformAction(_)
             | SeabirdEvent::PerformPrivateAction(_) => Err(format_err!("cannot reply to self")),
+            SeabirdEvent::BackendUpdated(_) | SeabirdEvent::ChannelUpdated(_) => {
+                Err(format_err!("cannot reply to core events"))
+            }
         }
     }
 
