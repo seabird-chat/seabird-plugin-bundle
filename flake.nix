@@ -51,6 +51,7 @@
               cargoLock.lockFile = ./Cargo.lock;
 
               nativeBuildInputs = [ pkgs.protobuf ];
+              buildInputs = [ pkgs.aws-lc ];
 
               # sqlx uses the checked-in .sqlx cache instead of a live database.
               SQLX_OFFLINE = true;
