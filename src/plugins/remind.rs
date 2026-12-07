@@ -108,7 +108,7 @@ impl RemindPlugin {
             })
             .collect();
 
-        ctx.mention_reply(&lines.join(" | ")).await?;
+        ctx.mention_reply(&lines.join("\n")).await?;
 
         Ok(())
     }

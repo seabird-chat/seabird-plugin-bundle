@@ -129,9 +129,7 @@ impl NetToolsPlugin {
             (None, Some(_)) => unreachable!(),
         };
 
-        for record in records {
-            ctx.mention_reply(&record.to_string()).await?;
-        }
+        ctx.mention_reply(&records.join("\n")).await?;
 
         Ok(())
     }

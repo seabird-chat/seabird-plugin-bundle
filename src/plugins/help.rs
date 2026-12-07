@@ -25,10 +25,11 @@ impl HelpPlugin {
                 let mut commands: Vec<String> = response.commands.into_keys().collect();
                 commands.sort();
 
-                ctx.mention_reply(&format!("available commands: {}", commands.join(", ")))
-                    .await?;
-                ctx.mention_reply("run \"help <command>\" for more information on a command")
-                    .await?;
+                ctx.mention_reply(&format!(
+                    "available commands: {}\nrun \"help <command>\" for more information on a command",
+                    commands.join(", ")
+                ))
+                .await?;
             }
         }
 

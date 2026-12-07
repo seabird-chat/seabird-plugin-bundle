@@ -54,9 +54,10 @@ impl NoaaPlugin {
         .await?;
 
         let _ = lines.next();
-        for line in lines.flatten() {
-            ctx.mention_reply(line.trim()).await?;
-        }
+        let taf = lines
+            .map(|line| line.map(|l| l.trim().to_string()))
+            .collect::<std::io::Result<Vec<_>>>()?;
+        ctx.mention_reply(&taf.join("\n")).await?;
 
         Ok(())
     }

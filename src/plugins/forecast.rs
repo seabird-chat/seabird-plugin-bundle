@@ -115,34 +115,22 @@ impl ForecastPlugin {
         )
         .await?;
 
-        ctx.mention_reply(&format!("3 day forecast for {}.", location.address))
-            .await?;
-
-        // We want to try and send all the messages, even if we're lagged out,
-        // so we collect all the results and after sending everything, check the
-        // errors.
-        let mut results = Vec::new();
+        let mut lines = vec![format!("3 day forecast for {}.", location.address)];
 
         for day in res.into_iter().skip(1).take(3) {
             let weekday = day.time.format(&WEEKDAY_FORMAT)?;
 
-            let ret = ctx
-                .mention_reply(&format!(
-                    "{}: High {:.2}°F, Low {:.2}°F, Humidity {:.0}%. {}.",
-                    weekday,
-                    day.temperature_high,
-                    day.temperature_low,
-                    day.humidity,
-                    utils::to_sentence_case(&day.summary),
-                ))
-                .await;
-
-            results.push(ret);
+            lines.push(format!(
+                "{}: High {:.2}°F, Low {:.2}°F, Humidity {:.0}%. {}.",
+                weekday,
+                day.temperature_high,
+                day.temperature_low,
+                day.humidity,
+                utils::to_sentence_case(&day.summary),
+            ));
         }
 
-        for res in results {
-            res?;
-        }
+        ctx.mention_reply(&lines.join("\n")).await?;
 
         Ok(())
     }
