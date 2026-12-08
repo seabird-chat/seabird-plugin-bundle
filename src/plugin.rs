@@ -51,6 +51,7 @@ pub async fn load(bot: Arc<Client>) -> Result<Vec<PluginMetadata>> {
     let supported_plugins = btreeset![
         "barista",
         "chance",
+        "cowbell",
         "forecast",
         "joke",
         "karma",
@@ -123,6 +124,10 @@ pub async fn load(bot: Arc<Client>) -> Result<Vec<PluginMetadata>> {
 
     if config.plugin_enabled("chance") {
         ret.push(start_plugin::<plugins::ChancePlugin>(&bot)?);
+    }
+
+    if config.plugin_enabled("cowbell") {
+        ret.push(start_plugin::<plugins::CowbellPlugin>(&bot)?);
     }
 
     if config.plugin_enabled("forecast") {

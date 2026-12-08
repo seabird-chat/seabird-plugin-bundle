@@ -7,6 +7,9 @@ pub use self::barista::BaristaPlugin;
 mod chance;
 pub use self::chance::ChancePlugin;
 
+mod cowbell;
+pub use self::cowbell::CowbellPlugin;
+
 mod forecast;
 pub use self::forecast::ForecastPlugin;
 
