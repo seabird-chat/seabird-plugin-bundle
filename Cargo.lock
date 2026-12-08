@@ -1945,7 +1945,7 @@ dependencies = [
 
 [[package]]
 name = "seabird-plugin-bundle"
-version = "0.2.9-dev"
+version = "0.2.9"
 dependencies = [
  "anyhow",
  "async-trait",
