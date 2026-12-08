@@ -61,9 +61,10 @@ impl CowbellPlugin {
     // Advance the streak for a channel and return its new value.
     fn bump(&self, key: &str, now: Instant) -> u32 {
         let mut streaks = self.streaks.lock().unwrap();
-        let streak = streaks
-            .entry(key.to_string())
-            .or_insert(Streak { count: 0, last: now });
+        let streak = streaks.entry(key.to_string()).or_insert(Streak {
+            count: 0,
+            last: now,
+        });
 
         if now.duration_since(streak.last) > RESET_AFTER || streak.count >= STREAK_MAX {
             streak.count = 0;
@@ -100,7 +101,8 @@ impl CowbellPlugin {
 fn message_for(streak: u32) -> Result<String> {
     let (bells, line) = match streak {
         1 => (1, choose(MILD)?),
-        2..=3 => (2, choose(BUILDING)?),
+        2 => (2, choose(BUILDING)?),
+        3 => (3, choose(BUILDING)?),
         4 => (4, choose(UNHINGED)?),
         _ => (5, CLIMAX),
     };
@@ -185,8 +187,12 @@ mod tests {
     #[test]
     fn messages_escalate() {
         assert!(message_for(1).unwrap().starts_with("🔔 "));
-        assert!(message_for(3).unwrap().starts_with("🔔🔔 "));
+        assert!(message_for(2).unwrap().starts_with("🔔🔔 "));
+        assert!(message_for(3).unwrap().starts_with("🔔🔔🔔 "));
         assert!(message_for(4).unwrap().starts_with("🔔🔔🔔🔔 "));
-        assert_eq!(message_for(5).unwrap(), format!("{} {CLIMAX}", "🔔".repeat(5)));
+        assert_eq!(
+            message_for(5).unwrap(),
+            format!("{} {CLIMAX}", "🔔".repeat(5))
+        );
     }
 }
